@@ -2,6 +2,9 @@
 import bisect
 import json
 import os
+import shutil
+import subprocess
+import sys
 import threading
 import time
 import urllib.request
@@ -30,6 +33,53 @@ SUPPORTED_FPS = (24, 25, 30)
 TRACKS = ["AUDIO", "LIGHTING TC", "RESOLUME CLIP", "RESOLUME EFFECT", "MIDI CONTROL"]
 KINDS = ["MIDI Note", "MIDI CC", "Program Change", "Resolume REST Clip", "Reference (no output)"]
 TARGETS = ["Local MIDI", "Resolume MIDI", "Resolume REST"]
+
+
+# ---------------------------------------------------------------- video -> audio
+VIDEO_EXTS = (".mp4", ".mov", ".mkv", ".avi", ".webm", ".m4v", ".wmv", ".flv", ".mpg", ".mpeg", ".ts", ".mts", ".m2ts", ".3gp")
+AUDIO_EXTS = (".wav", ".mp3", ".ogg", ".flac", ".aiff", ".aif", ".m4a", ".aac", ".opus")
+
+
+def is_video_file(path):
+    return str(path).lower().endswith(VIDEO_EXTS)
+
+
+def find_ffmpeg():
+    """Cari ffmpeg: PATH sistem dulu, lalu paket imageio-ffmpeg (ikut dibundel di EXE)."""
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
+def decode_with_ffmpeg(path, sr=48000):
+    """Ekstrak trek audio pertama dari file video/audio apa pun -> (int16 array [n,2], sr)."""
+    if np is None:
+        raise RuntimeError("numpy belum terpasang.")
+    exe = find_ffmpeg()
+    if not exe:
+        raise RuntimeError("Untuk memuat VIDEO (MP4/MOV/MKV...) dibutuhkan ffmpeg.\n"
+                           "Jalankan Install_Dependencies.bat (memasang imageio-ffmpeg) "
+                           "atau pasang ffmpeg dan tambahkan ke PATH.")
+    cmd = [exe, "-v", "error", "-nostdin", "-i", path, "-map", "0:a:0", "-vn",
+           "-f", "s16le", "-acodec", "pcm_s16le", "-ac", "2", "-ar", str(sr), "-"]
+    kw = {}
+    if sys.platform == "win32":
+        kw["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
+    pr = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kw)
+    if pr.returncode != 0 or not pr.stdout:
+        err = pr.stderr.decode("utf-8", "replace").strip().splitlines()
+        msg = err[-1] if err else "tidak ada keluaran"
+        if "matches no streams" in pr.stderr.decode("utf-8", "replace"):
+            msg = "file ini tidak punya trek audio"
+        raise RuntimeError(f"Gagal mengambil audio dari video: {msg}")
+    data = np.frombuffer(pr.stdout, dtype="<i2")
+    data = data[:len(data) // 2 * 2].reshape(-1, 2)
+    return data, sr
 
 
 # ---------------------------------------------------------------- timecode
@@ -445,8 +495,16 @@ class MusicPlayer:
         if np is None:
             raise RuntimeError("numpy belum terpasang.")
         self.stop()
-        if sf is not None:
-            data, sr = sf.read(path, dtype="int16", always_2d=True)
+        if is_video_file(path):
+            data, sr = decode_with_ffmpeg(path)
+        elif sf is not None:
+            try:
+                data, sr = sf.read(path, dtype="int16", always_2d=True)
+            except Exception:
+                # format yang tidak dikenal libsndfile (m4a/aac/opus dll) -> coba ffmpeg
+                if find_ffmpeg() is None:
+                    raise
+                data, sr = decode_with_ffmpeg(path)
         else:
             if not path.lower().endswith(".wav"):
                 raise RuntimeError("Instal 'soundfile' untuk MP3/OGG/FLAC (Install_Dependencies.bat).")

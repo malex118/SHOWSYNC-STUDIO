@@ -110,7 +110,7 @@ class App:
         f.add_command(label="Simpan", accelerator="Ctrl+S", command=self.save_project)
         f.add_command(label="Simpan Sebagai...", accelerator="Ctrl+Shift+S", command=lambda: self.save_project(True))
         f.add_separator()
-        f.add_command(label="Impor Audio...", command=self.import_audio)
+        f.add_command(label="Impor Audio / Video...", command=self.import_audio)
         f.add_command(label="Ekspor Cue List (CSV)...", command=self.export_csv)
         f.add_command(label="Ekspor LTC ke WAV...", command=self.export_ltc)
         f.add_separator()
@@ -232,7 +232,7 @@ class App:
         self.meter.pack(side="left")
 
     def _build_nextstrip(self):
-        bg = "#10161e"
+        bg = C["ruler"]
         f = tk.Frame(self.root, bg=bg)
         f.pack(fill="x")
         tk.Label(f, text="NEXT", font=("Segoe UI", 9, "bold"), fg=C["dim"], bg=bg).pack(side="left", padx=(18, 10), pady=9)
@@ -340,7 +340,7 @@ class App:
             self.tree.tag_configure(name, foreground=col)
         self.tree.tag_configure("off", foreground=C["dim"])
         self.tree.tag_configure("fired", foreground=C["dim"])
-        self.tree.tag_configure("next", background="#1d3b33")
+        self.tree.tag_configure("next", background="#2e2610")
         sb = ttk.Scrollbar(self.tab_cues, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
         sb.pack(side="right", fill="y")
@@ -955,7 +955,7 @@ class App:
 
     def setup_steps(self):
         p = self.project
-        return [(self.music.data is not None, "Impor audio  (File > Impor Audio)"),
+        return [(self.music.data is not None, "Impor audio / video  (File > Impor Audio / Video)"),
                 (p.beat_mapped, "Petakan beat  (tombol AUTO BEAT)"),
                 (bool(p.events), "Tambah cue  (dobel-klik lane / tombol A)"),
                 (bool(self.midi_out) or (p.ltc_enabled and not self.ltc_error), "Hubungkan MIDI / LTC  (tab Settings)"),
@@ -983,7 +983,7 @@ class App:
             messagebox.showwarning("Auto Beat Map", "Modul numpy belum terpasang.", parent=self.root)
             return
         if self.music.data is None:
-            messagebox.showinfo("Auto Beat Map", "Impor file audio dulu (File > Impor Audio), lalu jalankan lagi.", parent=self.root)
+            messagebox.showinfo("Auto Beat Map", "Impor file audio atau video dulu (File > Impor Audio / Video), lalu jalankan lagi.", parent=self.root)
             return
         if self.audio_loading or self.analyzing or not self.can_edit():
             return
@@ -1365,7 +1365,10 @@ class App:
     def import_audio(self):
         if not self.can_edit():
             return
-        p = filedialog.askopenfilename(filetypes=[("Audio", "*.wav *.mp3 *.ogg *.flac *.aiff"), ("Semua file", "*.*")])
+        p = filedialog.askopenfilename(filetypes=[("Audio & Video", "*.wav *.mp3 *.ogg *.flac *.aiff *.m4a *.aac *.opus *.mp4 *.mov *.mkv *.avi *.webm *.m4v *.wmv *.mpg *.mpeg *.ts"),
+                   ("Audio", "*.wav *.mp3 *.ogg *.flac *.aiff *.m4a *.aac *.opus"),
+                   ("Video (ambil suaranya)", "*.mp4 *.mov *.mkv *.avi *.webm *.m4v *.wmv *.mpg *.mpeg *.ts"),
+                   ("Semua file", "*.*")])
         if p:
             self.push_undo()
             self.project.audio = p
@@ -1564,15 +1567,15 @@ class App:
         pl = lambda w, col, txt: w.config(fg=col, text="● " + txt)
         if self.music.data is not None:
             d = int(self.music.duration)
-            pl(self.led_audio, C["accent"], f"AUDIO {d // 60}:{d % 60:02d}")
+            pl(self.led_audio, C["ok"], f"AUDIO {d // 60}:{d % 60:02d}")
         else:
             pl(self.led_audio, C["red"] if p.audio and not self.audio_loading else C["dim"], "AUDIO …" if self.audio_loading else "AUDIO —")
-        pl(self.led_midi, C["accent"] if self.midi_out else C["dim"],
+        pl(self.led_midi, C["ok"] if self.midi_out else C["dim"],
            f"MIDI {self.midi_out.name[:14]}" if self.midi_out else "MIDI —")
         if self.ltc_error:
             col, txt = C["red"], "LTC ERROR"
         elif self.ltc and self.ltc.running and not self.ltc.paused:
-            col, txt = C["accent"], f"LTC {p.fps} fps TX"
+            col, txt = C["ok"], f"LTC {p.fps} fps TX"
         elif self.ltc and self.ltc.running:
             col, txt = C["amber"], "LTC PAUSE"
         elif p.ltc_enabled:
@@ -1586,7 +1589,7 @@ class App:
         elif warns:
             pl(self.led_ready, C["amber"], f"{len(warns)} CEK")
         else:
-            pl(self.led_ready, C["accent"], "SIAP")
+            pl(self.led_ready, C["ok"], "SIAP")
         lines = [f"✗ {m}" for m in errs] + [f"! {m}" for m in warns]
         self._ready_tip = "\n".join(lines[:6]) + ("\n\nKlik untuk Preflight Check (F5)" if lines else "Semua pemeriksaan cepat lolos.\nKlik untuk Preflight lengkap (F5)")
 
@@ -1640,7 +1643,7 @@ class App:
         # status LTC & meter
         if self.ltc and self.ltc.running:
             self.ltc_label.config(text=f"LTC  {frames_to_tc(self.ltc.current_frame(), self.project.fps)}",
-                                  fg=C["accent"] if not self.ltc.paused else C["amber"])
+                                  fg=C["ok"] if not self.ltc.paused else C["amber"])
         elif self.ltc_test and self.ltc_test.running:
             self.ltc_label.config(text=f"LTC TEST  {frames_to_tc(self.ltc_test.current_frame(), self.project.fps)}", fg=C["amber"])
         else:
@@ -1665,7 +1668,7 @@ class App:
 
     def _on_state_change(self, st):
         self._last_state = st
-        txt = {"stopped": ("STOPPED", C["muted"]), "playing": ("● PLAYING", C["accent"]),
+        txt = {"stopped": ("STOPPED", C["muted"]), "playing": ("● PLAYING", C["ok"]),
                "paused": ("❚❚ PAUSED", C["amber"]), "preroll": ("PRE-ROLL", C["amber"])}[st]
         self.state_label.config(text=txt[0], fg=txt[1])
         self.btn_play.config(text="❚❚  PAUSE" if st in ("playing", "preroll") else "▶  PLAY")

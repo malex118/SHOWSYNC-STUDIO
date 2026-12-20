@@ -169,11 +169,11 @@ class TimelineView:
             if x >= LEFT:
                 ticks.append((k, x))
                 if k % nth == 0:
-                    c.create_line(x, RULER_H, x, bottom, fill="#26323f")
+                    c.create_line(x, RULER_H, x, bottom, fill="#2a2417")
                 if bar_px >= 150:                           # garis beat
                     for j in range(1, bpb):
                         bx = self.x_of(tm.beat_to_sec(1 + k * bpb + j))
-                        c.create_line(bx, RULER_H + MARK_H, bx, bottom, fill="#1b2430")
+                        c.create_line(bx, RULER_H + MARK_H, bx, bottom, fill="#1a160d")
             k += 1
 
         # waveform
@@ -197,8 +197,8 @@ class TimelineView:
                     top += [LEFT + i, mid - a]
                     bot = [LEFT + i, mid + a] + bot
                 if len(top) >= 4:
-                    c.create_polygon(top + bot, fill="#2b6f8f", outline="")
-            c.create_line(LEFT, mid, w, mid, fill="#1f4a60")
+                    c.create_polygon(top + bot, fill="#8f7424", outline="")
+            c.create_line(LEFT, mid, w, mid, fill="#5a4a17")
         if wl and tm.points:
             _, ay0, ay1 = wl
             beat_px = 60.0 / tm.bpm_at_beat(1) * self.pps
@@ -208,7 +208,7 @@ class TimelineView:
                     bx = self.x_of(tm.beat_to_sec(1 + j))
                     if LEFT <= bx <= w:
                         down = j % bpb == 0
-                        c.create_line(bx, ay1 - (24 if down else 10), bx, ay1, fill=C["amber"] if down else "#7a5a22",
+                        c.create_line(bx, ay1 - (24 if down else 10), bx, ay1, fill=C["gold_l"] if down else "#6e5a22",
                                       width=2 if down else 1)
                     j += 1
 
@@ -263,14 +263,14 @@ class TimelineView:
 
         # marker lane
         my = RULER_H
-        c.create_rectangle(LEFT, my, w, my + MARK_H, fill="#0f141b", outline="")
+        c.create_rectangle(LEFT, my, w, my + MARK_H, fill=C["ruler"], outline="")
         for i, m in enumerate(app.project.markers):
             x = self.x_of(tm.beat_to_sec(m["beat"]))
             if x < LEFT - 4 or x > w:
                 continue
-            c.create_polygon(x, my + 4, x + 10, my + 4, x + 10, my + 14, x, my + MARK_H - 3, fill=C["amber"], outline="")
+            c.create_polygon(x, my + 4, x + 10, my + 4, x + 10, my + 14, x, my + MARK_H - 3, fill=C["gold_l"], outline="")
             c.create_line(x, my + MARK_H, x, bottom, fill="#6b4f1b", dash=(3, 4))
-            c.create_text(x + 14, my + 11, text=m["name"], anchor="w", fill=C["amber"], font=("Segoe UI", 8, "bold"))
+            c.create_text(x + 14, my + 11, text=m["name"], anchor="w", fill=C["gold_l"], font=("Segoe UI", 8, "bold"))
             self.mhits.append((x - 4, my, x + 14 + 7 * len(m["name"]), my + MARK_H, i))
 
         # akhir show
@@ -298,7 +298,7 @@ class TimelineView:
             c.create_text(cx + 18, cy + 24, text="Mulai menyusun show", anchor="w", fill=C["text"], font=("Segoe UI", 12, "bold"))
             for i, (done, txt) in enumerate(steps):
                 y = cy + 54 + i * 26
-                c.create_text(cx + 20, y, text="✓" if done else "○", anchor="w", fill=C["accent"] if done else C["dim"],
+                c.create_text(cx + 20, y, text="✓" if done else "○", anchor="w", fill=C["ok"] if done else C["dim"],
                               font=("Segoe UI", 11, "bold"))
                 c.create_text(cx + 46, y, text=f"{i + 1}. {txt}", anchor="w", fill=C["muted"] if done else C["text"],
                               font=("Segoe UI", 10))
@@ -306,7 +306,7 @@ class TimelineView:
         # kolom nama lane
         c.create_rectangle(0, 0, LEFT, h, fill=C["panel"], outline="")
         c.create_text(12, 14, text="RULER", anchor="w", fill=C["dim"], font=("Segoe UI", 8, "bold"))
-        c.create_text(12, RULER_H + MARK_H / 2, text="MARKERS", anchor="w", fill=C["amber"], font=("Segoe UI", 8, "bold"))
+        c.create_text(12, RULER_H + MARK_H / 2, text="MARKERS", anchor="w", fill=C["gold_l"], font=("Segoe UI", 8, "bold"))
         for name, y0, y1 in self.lanes:
             col = TRACK_COLORS.get(name, C["violet"])
             c.create_rectangle(0, y0, 5, y1, fill=col, outline="")
@@ -314,12 +314,12 @@ class TimelineView:
             is_m = name in muted
             c.create_text(14, (y0 + y1) / 2, text=name, anchor="w", fill=C["dim"] if is_m else C["text"], font=("Segoe UI", 9, "bold"))
             bx0, by0 = LEFT - 30, (y0 + y1) / 2 - 10
-            c.create_rectangle(bx0, by0, bx0 + 22, by0 + 20, fill=C["amber"] if is_m else C["panel3"], outline="")
+            c.create_rectangle(bx0, by0, bx0 + 22, by0 + 20, fill=C["gold_l"] if is_m else C["panel3"], outline="")
             c.create_text(bx0 + 11, by0 + 10, text="M", fill="#1a1204" if is_m else C["muted"], font=("Segoe UI", 9, "bold"))
             self.lane_btns.append((bx0, by0, bx0 + 22, by0 + 20, name))
         c.create_line(LEFT, 0, LEFT, h, fill=C["line"])
 
-        self._hv = c.create_line(-5, 0, -5, 0, fill="#5b6c82", dash=(2, 3))
+        self._hv = c.create_line(-5, 0, -5, 0, fill="#8f7424", dash=(2, 3))
         # playhead
         self._ph = [c.create_line(0, 0, 0, 0, fill=C["red"], width=2),
                     c.create_polygon(0, 0, 0, 0, 0, 0, fill=C["red"], outline="")]

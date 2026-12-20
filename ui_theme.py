@@ -1,18 +1,20 @@
-"""Tema gelap profesional untuk PJ SHOWSYNC STUDIO."""
+"""Tema hitam & gold untuk PJ SHOWSYNC STUDIO."""
 import tkinter as tk
 from tkinter import ttk
 
-C = {
-    "bg": "#0d1117", "panel": "#141a23", "panel2": "#1a222d", "panel3": "#212c3a",
-    "line": "#2a3647", "text": "#e6edf3", "muted": "#8b98a8", "dim": "#5d6b7c",
-    "accent": "#35d49a", "accent_d": "#1f8f68", "amber": "#f5a524", "red": "#f0545f",
-    "red_d": "#a83a43", "blue": "#4aa3ff", "violet": "#9d7bff", "select": "#2f4157",
-    "ruler": "#10161e", "lane_a": "#111821", "lane_b": "#0f151c",
+C = {   # Hitam & Gold
+    "bg": "#070707", "panel": "#0f0e0c", "panel2": "#16140f", "panel3": "#1f1c14",
+    "line": "#3a3220", "text": "#f3ead6", "muted": "#a89c80", "dim": "#6b6350",
+    "accent": "#d4af37", "accent_d": "#8f7424", "gold_l": "#f0d77a",
+    "ok": "#3ecf8e",            # status OK/siap/playing tetap hijau agar tidak tertukar dengan gold
+    "amber": "#ff9a3c",         # peringatan (oranye, beda dari gold)
+    "red": "#f0545f", "red_d": "#a83a43", "blue": "#6aa7d8", "violet": "#b59be0",
+    "select": "#3a2f12", "ruler": "#0b0a08", "lane_a": "#0e0d0a", "lane_b": "#0a0908",
 }
 
 TRACK_COLORS = {
-    "AUDIO": "#3b82a6", "LIGHTING TC": "#c58b2d", "RESOLUME CLIP": "#2f9c80",
-    "RESOLUME EFFECT": "#b4566a", "MIDI CONTROL": "#7a62b8",
+    "AUDIO": "#7a6a3a", "LIGHTING TC": "#9a741c", "RESOLUME CLIP": "#2f8a6a",
+    "RESOLUME EFFECT": "#a8485a", "MIDI CONTROL": "#6d5aa8",
 }
 
 FONT = ("Segoe UI", 10)
@@ -58,10 +60,11 @@ def apply_theme(root):
                  borderwidth=0)
     st.map("TButton", background=[("active", C["select"]), ("disabled", C["panel2"])],
            foreground=[("disabled", C["dim"])])
-    for name, bg, hov in [("Accent", C["accent_d"], C["accent"]), ("Danger", C["red_d"], C["red"]),
-                          ("Warn", "#8a6119", C["amber"])]:
-        st.configure(f"{name}.TButton", background=bg, foreground="#ffffff", font=FONT_B)
-        st.map(f"{name}.TButton", background=[("active", hov), ("disabled", C["panel2"])])
+    for name, bg, hov, fg in [("Accent", C["accent"], C["gold_l"], "#0a0a0a"), ("Danger", C["red_d"], C["red"], "#ffffff"),
+                              ("Warn", "#a85a1a", C["amber"], "#ffffff")]:
+        st.configure(f"{name}.TButton", background=bg, foreground=fg, font=FONT_B)
+        st.map(f"{name}.TButton", background=[("active", hov), ("disabled", C["panel2"])],
+               foreground=[("disabled", C["dim"])])
     st.configure("Transport.TButton", font=("Segoe UI", 11, "bold"), padding=(18, 10))
     st.configure("Tool.TButton", padding=(8, 4), font=FONT_S)
 

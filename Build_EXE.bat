@@ -11,7 +11,7 @@ echo [2/3] Membuat satu file EXE...
 %PY% -m PyInstaller --noconfirm --clean --onefile --windowed --name PJ_SHOWSYNC_STUDIO ^
   --hidden-import mido.backends.rtmidi --hidden-import rtmidi ^
   --collect-binaries _sounddevice_data --collect-binaries _soundfile_data ^
-  --collect-submodules mido.backends ^
+  --collect-submodules mido.backends --collect-all imageio_ffmpeg ^
   pj_showsync_studio.py
 if errorlevel 1 goto fail
 echo [3/3] Selesai.

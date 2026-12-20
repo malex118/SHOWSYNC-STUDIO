@@ -3,3 +3,4 @@ python-rtmidi>=1.5.8
 numpy>=1.26.0
 sounddevice>=0.4.6
 soundfile>=0.12.1
+imageio-ffmpeg>=0.4.9

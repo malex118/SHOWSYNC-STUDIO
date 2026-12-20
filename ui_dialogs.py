@@ -230,7 +230,7 @@ def show_report(parent, title, items, footer=""):
     tree.heading("msg", text="PEMERIKSAAN")
     tree.column("lvl", width=80, anchor="center", stretch=False)
     tree.column("msg", width=560, anchor="w")
-    for tag, col in (("OK", C["accent"]), ("INFO", C["blue"]), ("WARN", C["amber"]), ("ERROR", C["red"])):
+    for tag, col in (("OK", C["ok"]), ("INFO", C["blue"]), ("WARN", C["amber"]), ("ERROR", C["red"])):
         tree.tag_configure(tag, foreground=col)
     for lvl, msg in items:
         tree.insert("", "end", values=(lvl, msg), tags=(lvl,))

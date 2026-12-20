@@ -20,7 +20,7 @@ Hybrid Music + Timecode Show Controller — MIDI, Resolume, dan LTC/SMPTE untuk 
 - Tempo map hanya ada di file tetapi tidak dipakai; kini didukung penuh (perubahan BPM di tengah lagu).
 
 **Fitur baru**
-- Antarmuka gelap profesional: menu, status LED (AUDIO/LTC/MIDI), jam besar, level meter musik, tab Timeline / Cue List / Settings / Event Log.
+- Antarmuka tema hitam & gold (hijau = status OK, oranye = peringatan, merah = bahaya): menu, status LED (AUDIO/LTC/MIDI), jam besar, level meter musik, tab Timeline / Cue List / Settings / Event Log.
 - Timeline dengan **waveform**, ruler Hybrid (Bar/Beat + Timecode), zoom/scroll, drag cue & marker dengan snap, klik-kanan menu, tampil "UP NEXT".
 - Undo/Redo (100 langkah), pintasan keyboard (lihat Bantuan), autosave + pemulihan, daftar file terakhir, edit dikunci saat PLAY.
 - Pilihan device & channel output terpisah untuk musik dan LTC (mis. musik ke PA, LTC ke SMPTE IN).
@@ -34,6 +34,16 @@ Hybrid Music + Timecode Show Controller — MIDI, Resolume, dan LTC/SMPTE untuk 
 - **LIVE LOCK** (Ctrl+L): mengunci semua edit saat show; STOP harus ditekan dua kali dalam 2 detik. Mute lane tetap bisa dipakai.
 - **Mute per lane** (tombol `M` di kepala lane): cue lane itu tidak dikirim, ditandai jelas di timeline dan Preflight.
 - **Panduan awal** di timeline kosong (5 langkah dengan centang otomatis), **pembacaan kursor** (timecode + bar.beat di bawah mouse), tooltip di semua tombol, dan **validasi input langsung** (kolom merah bila nilai salah).
+
+## Impor Audio / Video
+
+**File > Impor Audio / Video...** menerima file audio (WAV, MP3, OGG, FLAC, AIFF, M4A, AAC, OPUS) **dan video** (MP4, MOV, MKV, AVI, WEBM, M4V, WMV, MPG, TS).
+Untuk video, aplikasi mengambil **trek audio pertama** lalu memakainya persis seperti musik biasa: waveform, snap, Auto Beat Map, LTC, dan cue ikut.
+
+- Yang diputar adalah **suaranya saja**. Gambar video tidak ditampilkan di aplikasi (gambar tetap dari Resolume).
+- Pemecahan video memakai `imageio-ffmpeg` (ikut terpasang lewat `Install_Dependencies.bat` dan ikut dibundel di EXE) atau `ffmpeg` di PATH.
+- Video panjang dimuat lebih lama (audio didekode penuh ke memori). Pesan progres tampil di Log.
+- Bila suara terasa bergeser dari gambar di file video tertentu, koreksi dengan **Kompensasi latensi (ms)** di Settings > Musik.
 
 ## Auto Beat Map (analisis musik otomatis)
 Impor audio, lalu klik **⚡ AUTO BEAT** (toolbar Timeline, Settings > Musik, atau menu Edit). Aplikasi menganalisis file dan mengusulkan:
